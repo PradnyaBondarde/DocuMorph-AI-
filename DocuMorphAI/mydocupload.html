@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Documents - DocuMorph AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script type="module" src="./supabaseClient.js"></script>
+    <style>
+        :root {
+            --primary: #2842c5;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --bg-primary: #f8f9fa;
+            --bg-secondary: #fff;
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .document-list {
+            margin-top: 1rem;
+        }
+
+        .document-item {
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            background: #fff;
+        }
+
+        .document-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .document-meta {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .loading-spinner {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 2rem;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 1rem;
+            padding: 0.5rem 1rem;
+            background: var(--primary);
+            color: #fff;
+            text-decoration: none;
+            border-radius: var(--border-radius);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a href="aidashboard.html" class="back-btn">← Back to Dashboard</a>
+        <h1>My Uploaded Documents</h1>
+        <div class="document-list" id="documentList">
+            <div class="loading-spinner">Loading your uploads...</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { supabase } from './supabaseClient.js';
+
+        const userId = localStorage.getItem('businessUserId'); // U006 etc.
+
+        if (!userId) {
+            window.location.href = 'login.html';
+        }
+
+        async function loadUploads() {
+            const documentList = document.getElementById('documentList');
+            documentList.innerHTML = '<div class="loading-spinner">Loading...</div>';
+
+            const { data, error } = await supabase
+                .from('uploads')
+                .select('*')
+                .eq('business_user_id', userId)
+                .order('created_at', { ascending: false });
+
+            documentList.innerHTML = '';
+
+            if (error || !data || data.length === 0) {
+                documentList.innerHTML = '<p>No uploads found for this user.</p>';
+                return;
+            }
+
+            data.forEach(doc => {
+                const div = document.createElement('div');
+                div.className = 'document-item';
+                div.innerHTML = `
+          <div class="document-name">${doc.file_url ? doc.file_url.split('/').pop() : 'Untitled Document'}</div>
+          <div class="document-meta">
+            <div>Type: ${doc.document_type || doc.file_type || 'Unknown'}</div>
+            <div>Uploaded: ${new Date(doc.created_at).toLocaleString()}</div>
+          </div>
+        `;
+                documentList.appendChild(div);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', loadUploads);
+    </script>
+</body>
+
+</html>

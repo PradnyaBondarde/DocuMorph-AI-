@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selected Template (Fixed Apply Upload)</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            background-color: #f0f0f0;
+        }
+
+        aside {
+            width: 250px;
+            background: #f5f5f5;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #7e3af2;
+            color: white;
+            padding: 10px 20px;
+        }
+
+        #templateName {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        #iframeContainer {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        button,
+        input[type="file"] {
+            padding: 10px;
+            border: none;
+            background: #7e3af2;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        button:hover,
+        input[type="file"]:hover {
+            background: #6025d2;
+        }
+
+        input[type="file"] {
+            background: #7e3af2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        #uploadInfo {
+            font-size: 12px;
+            color: #333;
+            margin-top: 10px;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside>
+        <button onclick="window.location.href='template.html'">← Back to Templates</button>
+        <input type="file" id="uploadFile" accept=".docx,.pdf" />
+        <div id="uploadInfo"></div>
+        <button id="applyUpload" style="display:none;">Apply Uploaded Document</button>
+        <button id="downloadDoc">Download DOCX</button>
+        <button id="downloadPdf">Download PDF</button>
+        <button id="editBtn">Edit Document</button>
+        <button id="openInNewTab">Open in New Tab</button>
+    </aside>
+
+    <main>
+        <header>
+            <div id="templateName">Loading...</div>
+        </header>
+        <div id="iframeContainer">
+            <iframe id="docFrame" src="">Loading document...</iframe>
+        </div>
+    </main>
+
+    <script>
+        const supabase = window.supabase.createClient(
+            'https://rdinibasxtdlbfwyvlnv.supabase.co',
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkaW5pYmFzeHRkbGJmd3l2bG52Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDcyMzY3MTgsImV4cCI6MjA2MjgxMjcxOH0.Inc4xyuVBpWmnNLxuMVzD15--VdjqNQLpM6Z5d6OGzs'
+        );
+
+        let publicUrl = '';
+        let storagePath = '';
+        let uploadedPath = '';
+
+        async function loadTemplate() {
+            let path = localStorage.getItem('selectedTemplatePath');
+            const name = localStorage.getItem('selectedTemplateName');
+
+            if (!path) {
+                document.getElementById('docFrame').src = '';
+                document.getElementById('templateName').innerText = "No template selected!";
+                return;
+            }
+
+            storagePath = path;
+            document.getElementById('templateName').innerText = name ?? 'Template';
+
+            if (path.startsWith('https://rdinibasxtdlbfwyvlnv.supabase.co/storage/v1/object/public/templates/')) {
+                path = path.replace('https://rdinibasxtdlbfwyvlnv.supabase.co/storage/v1/object/public/templates/', '');
+            }
+
+            publicUrl = `https://rdinibasxtdlbfwyvlnv.supabase.co/storage/v1/object/public/templates/${path}`;
+            const viewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(publicUrl)}`;
+            document.getElementById('docFrame').src = viewerUrl;
+        }
+
+        // ✅ Open in New Tab
+        document.getElementById('openInNewTab').addEventListener('click', () => {
+            if (publicUrl) window.open(publicUrl, '_blank');
+        });
+
+        // ✅ Upload file
+        document.getElementById('uploadFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const filePath = `uploads/${file.name}`;
+            const { data, error } = await supabase.storage.from('templates').upload(filePath, file, { upsert: true });
+
+            if (error) {
+                console.error("Upload error:", error);
+                alert("Upload failed: " + (error.message ?? "unknown error"));
+                return;
+            }
+
+            uploadedPath = filePath;
+            document.getElementById('uploadInfo').innerText = `Uploaded: ${file.name}`;
+            document.getElementById('applyUpload').style.display = 'block';
+        });
+
+        // ✅ Apply uploaded file (fixed line here ✅)
+        document.getElementById('applyUpload').addEventListener('click', () => {
+            if (!uploadedPath) return;
+            const uploadedUrl = `https://rdinibasxtdlbfwyvlnv.supabase.co/storage/v1/object/public/templates/${uploadedPath}`;
+            const viewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(uploadedUrl)}`;
+            document.getElementById('docFrame').src = viewerUrl;
+            document.getElementById('templateName').innerText = "Uploaded Document Applied";
+        });
+
+        // ✅ Download DOCX
+        document.getElementById('downloadDoc').addEventListener('click', async () => {
+            if (!storagePath) return;
+            const { data, error } = await supabase.storage.from('templates').download(storagePath);
+            if (error) return alert('Error downloading file: ' + (error.message ?? "unknown error"));
+            const blob = new Blob([await data.arrayBuffer()], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "document.docx";
+            link.click();
+        });
+
+        // ✅ Download PDF (demo only)
+        document.getElementById('downloadPdf').addEventListener('click', () => {
+            alert("PDF generation not available in demo.\nYou can implement it later with html2pdf.");
+        });
+
+        // ✅ Edit Document
+        document.getElementById('editBtn').addEventListener('click', () => {
+            localStorage.setItem('finalDocument', publicUrl);
+            window.location.href = 'editable.html';
+        });
+
+        loadTemplate();
+    </script>
+
+</body>
+
+</html>

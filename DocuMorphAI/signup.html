@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - DocuMorph AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module" src="supabaseClient.js"></script>
+    <style>
+        :root {
+            --primary: #2842c5;
+
+            --primary-light: #7D8BD4;
+            --secondary: #8A6FD4;
+            --light-gray: #F5F7FA;
+            --mid-gray: #E4E8F0;
+            --dark-gray: #6B7280;
+            --text: #2D3748;
+            --white: #FFFFFF;
+            --error: #DC2626;
+            --success: #059669;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+            --radius: 8px;
+
+            --primary-color: #4361ee;
+            --primary-light: #4895ef;
+            --secondary-color: #3f37c9;
+            --accent-color: #f72585;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-tertiary: #999999;
+            --bg-primary: #f8f9fa;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e9ecef;
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --border-radius-sm: 4px;
+            --border-radius-md: 8px;
+            --border-radius-lg: 16px;
+            --transition-speed: 0.3s;
+            --font-primary: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Dark mode variables */
+        .dark-mode {
+            --primary-color: #4cc2ff;
+            --primary-light: #64d2ff;
+            --secondary-color: #3b82f6;
+            --accent-color: #f472b6;
+            --text-primary: #f8f9fa;
+            --text-secondary: #ced4da;
+            --text-tertiary: #adb5bd;
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #2d2d2d;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Base styles */
+        body {
+            font-family: var(--font-primary);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Common button styles */
+        .btn {
+            background-color: var(--primary-color);
+            color: var(--white);
+            border-radius: var(--border-radius-md);
+            transition: var(--transition-speed);
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        /* Common card styles */
+        .card {
+            background-color: var(--bg-secondary);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--light-gray);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            background: linear-gradient(45deg, var(--primary-light), var(--secondary));
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 20s infinite;
+        }
+
+        .shape1 {
+            width: 400px;
+            height: 400px;
+            top: -200px;
+            right: -100px;
+            animation-delay: -2s;
+        }
+
+        .shape2 {
+            width: 300px;
+            height: 300px;
+            bottom: -150px;
+            left: -150px;
+            animation-delay: -1s;
+        }
+
+        .shape3 {
+            width: 200px;
+            height: 200px;
+            bottom: 20%;
+            right: 20%;
+            animation-delay: -3s;
+        }
+
+        .shape4 {
+            width: 150px;
+            height: 150px;
+            top: 20%;
+            left: 20%;
+            animation-delay: -4s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            25% {
+                transform: translate(10px, 10px) rotate(5deg);
+            }
+
+            50% {
+                transform: translate(0, 20px) rotate(0deg);
+            }
+
+            75% {
+                transform: translate(-10px, 10px) rotate(-5deg);
+            }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .signup-wrapper {
+            background-color: var(--white);
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--dark-gray);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 1rem;
+            color: var(--dark-gray);
+        }
+
+        input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 2.5rem;
+            border: 1px solid var(--mid-gray);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(91, 107, 191, 0.1);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--dark-gray);
+            cursor: pointer;
+        }
+
+        .password-strength {
+            margin-bottom: 1.5rem;
+        }
+
+        .strength-bar {
+            height: 4px;
+            background-color: var(--mid-gray);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .strength-progress {
+            height: 100%;
+            width: 0;
+            transition: var(--transition);
+        }
+
+        .strength-text {
+            font-size: 0.875rem;
+            color: var(--dark-gray);
+        }
+
+        .btn-signup {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-signup:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-1px);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .login-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .signup-wrapper {
+                padding: 1.5rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+</head>
+
+
+<body>
+    <div class="background">
+        <div class="shape shape1"></div>
+        <div class="shape shape2"></div>
+        <div class="shape shape3"></div>
+        <div class="shape shape4"></div>
+    </div>
+
+    <div class="container">
+        <div class="signup-wrapper">
+            <div class="logo">
+                <i class="fas fa-file-contract"></i>
+                <span>DocuMorph AI</span>
+            </div>
+
+            <h1>Create Account</h1>
+            <p class="subtitle">Join DocuMorph AI and transform your documents</p>
+
+            <form id="signupForm" class="signup-form">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <div class="input-group">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="fullName" name="fullName" placeholder="John Doe" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" name="email" placeholder="name@example.com" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="password" name="password" placeholder="••••••••" required>
+                            <button type="button" class="toggle-password" id="togglePassword">
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="••••••••"
+                                required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="password-strength" id="passwordStrength">
+                    <div class="strength-bar">
+                        <div class="strength-progress" id="strengthProgress"></div>
+                    </div>
+                    <p class="strength-text" id="strengthText">Password strength</p>
+                </div>
+
+                <button type="submit" class="btn-signup">
+                    <span>Create Account</span>
+                    <i class="fas fa-user-plus"></i>
+                </button>
+            </form>
+
+            <div class="login-link">
+                <p>Already have an account? <a href="login.html">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="supabaseClient.js"></script>
+
+
+    <script type="module">
+        import { supabase } from './supabaseClient.js';
+
+        document.getElementById('signupForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (password !== confirmPassword) {
+                alert("Passwords do not match");
+                return;
+            }
+
+            // Step 1: Sign up user
+            const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+                email,
+                password
+            });
+
+            if (signUpError) {
+                alert("Signup error: " + signUpError.message);
+                return;
+            }
+
+            const authId = signUpData.user.id;
+
+            // Step 2: Get last user_id
+            const { data: lastUser, error: lastUserError } = await supabase
+                .from('users_profile')
+                .select('user_id')
+                .order('id', { ascending: false })
+                .limit(1)
+                .single();
+
+            let nextId = "U001";
+            if (!lastUserError && lastUser) {
+                const lastNum = parseInt(lastUser.user_id.replace("U", ""));
+                const newNum = lastNum + 1;
+                nextId = `U${newNum.toString().padStart(3, '0')}`;
+            }
+
+            // Step 3: Insert custom user profile
+            const { error: insertError } = await supabase
+                .from('users_profile')
+                .insert([
+                    { auth_id: authId, user_id: nextId, full_name: fullName }
+                ]);
+
+            if (insertError) {
+                alert("Error creating user profile: " + insertError.message);
+            } else {
+                alert("Signup successful! Please login.");
+                window.location.href = "login.html";
+            }
+        });
+    </script>
+
+    <script>
+        const password = document.getElementById('password');
+        const strengthProgress = document.getElementById('strengthProgress');
+        const strengthText = document.getElementById('strengthText');
+
+        password.addEventListener('input', function () {
+            const value = password.value;
+            let strength = 0;
+            let message = '';
+
+            // Check length
+            if (value.length >= 8) strength += 25;
+
+            // Check lowercase and uppercase
+            if (value.match(/[a-z]+/)) strength += 25;
+            if (value.match(/[A-Z]+/)) strength += 25;
+
+            // Check numbers and special characters
+            if (value.match(/[0-9]+/)) strength += 12.5;
+            if (value.match(/[!@#$%^&*(),.?":{}|<>]+/)) strength += 12.5;
+
+            // Update progress bar color and message
+            strengthProgress.style.width = strength + '%';
+
+            if (strength <= 25) {
+                strengthProgress.style.backgroundColor = '#dc3545'; // red
+                message = 'Weak password';
+            } else if (strength <= 50) {
+                strengthProgress.style.backgroundColor = '#ffc107'; // yellow
+                message = 'Fair password';
+            } else if (strength <= 75) {
+                strengthProgress.style.backgroundColor = '#28a745'; // green
+                message = 'Good password';
+            } else {
+                strengthProgress.style.backgroundColor = '#198754'; // dark green
+                message = 'Strong password';
+            }
+
+            strengthText.textContent = message;
+        });
+
+        // Add password visibility toggle
+        const togglePassword = document.getElementById('togglePassword');
+        togglePassword.innerHTML = '<i class="fas fa-eye"></i>';
+
+        togglePassword.addEventListener('click', function () {
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+        });
+    </script>
+</body>
+
+</html>
+`````

@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Templates Gallery</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        :root {
+            --primary: #2842c5;
+            --primary-light: #7D8BD4;
+            --secondary: #8A6FD4;
+            --light-gray: #F5F7FA;
+            --mid-gray: #E4E8F0;
+            --dark-gray: #6B7280;
+            --text: #2D3748;
+            --white: #FFFFFF;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+            --radius: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: var(--light-gray);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eaeaea;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #3d4852;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .search-bar {
+            display: flex;
+            width: 40%;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 1px solid var(--mid-gray);
+            border-radius: 50px;
+            font-size: 16px;
+            background-color: var(--white);
+            transition: all 0.3s ease;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            background-color: #fff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-bar .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--dark-gray);
+        }
+
+        .back-button {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+
+        .back-button:hover {
+            background-color: var(--light-gray);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+
+        .filter-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tag {
+            padding: 8px 16px;
+            background-color: var(--white);
+            border: 1px solid var(--mid-gray);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .filter-tag.active {
+            background-color: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        .filter-tag:hover:not(.active) {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .view-options {
+            display: flex;
+            gap: 15px;
+        }
+
+        .view-option {
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #64748b;
+        }
+
+        .view-option.active {
+            color: var(--primary);
+        }
+
+        .templates-heading {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        /* Template Grid */
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .template-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .template-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .template-image {
+            position: relative;
+            overflow: hidden;
+            height: 200px;
+        }
+
+        .template-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .template-card:hover .template-image img {
+            transform: scale(1.05);
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.3s ease;
+        }
+
+        .template-card:hover .overlay {
+            opacity: 1;
+        }
+
+        .preview-btn {
+            background-color: white;
+            color: #333;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preview-btn:hover {
+            background-color: var(--primary);
+        }
+
+        .template-info {
+            padding: 20px;
+        }
+
+        .template-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+
+        .template-description {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .template-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .use-template {
+            text-decoration: none;
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+
+        .use-template:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .template-icons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .icon-action {
+            color: #94a3b8;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .icon-action:hover {
+            color: var(--primary);
+        }
+
+        /* Categories Section */
+        .category {
+            margin-bottom: 60px;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .category-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+        .document-icon {
+            background-color: #dbeafe;
+            color: #3b82f6;
+        }
+
+        .business-icon {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .project-icon {
+            background-color: var(--secondary);
+            color: var(--white);
+        }
+
+        .research-icon {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .academic-icon {
+            background-color: var(--light-gray);
+            color: var(--primary);
+        }
+
+        .resume-icon {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+
+        .view-all {
+            color: #7e3af2;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .view-all:hover {
+            color: #6025d2;
+            text-decoration: underline;
+        }
+
+        /* Popular Templates Section */
+        .popular-templates {
+            background-color: #f5f3ff;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 60px;
+        }
+
+        .popular-header {
+            margin-bottom: 30px;
+        }
+
+        .popular-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .popular-icon {
+            color: #7e3af2;
+        }
+
+        .popular-subtitle {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        /* Featured Templates Slider */
+        .featured-section {
+            margin-bottom: 60px;
+        }
+
+        .featured-header {
+            margin-bottom: 30px;
+        }
+
+        .featured-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .featured-icon {
+            color: #f59e0b;
+        }
+
+        .featured-templates {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 10px 0;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+        }
+
+        .featured-templates::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .featured-templates::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        .featured-templates::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .featured-card {
+            min-width: 300px;
+            flex-shrink: 0;
+        }
+
+        /* Footer */
+        footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid #eaeaea;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-link {
+            color: #64748b;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--primary);
+        }
+
+        /* Horizontal Scroll for Categories */
+        .template-grid {
+            display: flex;
+            overflow-x: auto;
+            gap: 25px;
+            padding-bottom: 15px;
+            scrollbar-width: thin;
+            scrollbar-color: #7e3af2 #f1f5f9;
+        }
+
+        .template-grid::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .template-grid::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        .template-grid::-webkit-scrollbar-thumb {
+            background-color: var(--primary);
+            border-radius: 10px;
+        }
+
+        .template-card {
+            min-width: 300px;
+            flex-shrink: 0;
+        }
+
+        /* Search Bar Improvements */
+        .search-bar {
+            width: 35%;
+            max-width: 500px;
+        }
+
+
+
+
+        /* ✅ Add New Template Button */
+        .add-template-button {
+            display: inline-block;
+            background-color: var(--primary);
+            color: var(--white);
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        .add-template-button:hover {
+            background-color: var(--primary-light);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="aidashboard.html" class="back-button" style="text-decoration: none;">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <div class="logo" style="position: absolute; left: 50%; transform: translateX(-50%);">
+                Template<span>Hub</span>
+            </div>
+            <div class="search-bar">
+                <input type="text" placeholder="Search templates..." />
+                <i class="fas fa-search search-icon"></i>
+            </div>
+        </header>
+
+
+        <!-- ✅ New Template Button -->
+        <a href="add-template.html" class="add-template-button">
+            <i class="fas fa-plus"></i> Add New Template
+        </a>
+
+        <div class="filter-section"
+            style="margin-top: 30px; display:flex; justify-content:space-between; align-items:center;">
+            <div class="filter-tags">
+                <div class="filter-tag active">All</div>
+                <div class="filter-tag">Business Reports</div>
+                <!-- <div class="filter-tag">Academic Reports</div> -->
+                <div class="filter-tag">Formal Letters</div>
+                <!-- <div class="filter-tag">Research Papers</div> -->
+                <!-- <div class="filter-tag">Project Reports</div> -->
+                <div class="filter-tag">Resume</div>
+            </div>
+            <!-- <div class="view-options">
+                <div class="view-option active"><i class="fas fa-th-large"></i></div>
+                <div class="view-option"><i class="fas fa-list"></i></div>
+            </div> -->
+        </div>
+
+        <!-- Business Reports Category -->
+        <div class="category" data-category="business-proposal">
+            <div class="category-header">
+                <div class="category-title">
+                    <div class="category-icon business-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    Business Reports
+                </div>
+                <a href="#" class="view-all">View all <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="template-grid">
+                <!-- Template cards will be populated from database -->
+            </div>
+        </div>
+
+        <!-- Academic Reports Category -->
+        <div class="category" data-category="academic-report">
+            <div class="category-header">
+                <div class="category-title">
+                    <div class="category-icon academic-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    Academic Reports
+                </div>
+                <!-- <a href="#" class="view-all">View all <i class="fas fa-arrow-right"></i></a> -->
+            </div>
+            <div class="template-grid">
+                <!-- Template cards will be populated from database -->
+            </div>
+        </div>
+
+        <!-- Formal Letters Category -->
+        <div class="category" data-category="official-letter">
+            <div class="category-header">
+                <div class="category-title">
+                    <div class="category-icon letter-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    Formal Letters
+                </div>
+                <a href="#" class="view-all">View all <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="template-grid">
+                <!-- Template cards will be populated from database -->
+            </div>
+        </div>
+
+        <!-- Research Papers Category -->
+        <div class="category" data-category="research-paper">
+            <div class="category-header">
+                <div class="category-title">
+                    <div class="category-icon research-icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    Research Papers
+                </div>
+                <a href="#" class="view-all">View all <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="template-grid">
+                <!-- Template cards will be populated from database -->
+            </div>
+        </div>
+
+        <!-- Project Reports Category -->
+        <div class="category" data-category="project-report">
+            <div class="category-header">
+                <div class="category-title">
+                    <div class="category-icon project-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    Project Reports
+                </div>
+                <a href="#" class="view-all">View all <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="template-grid">
+                <!-- Template cards will be populated from database -->
+            </div>
+        </div>
+
+        <div class="category" data-category="resume">
+            <div class="category-header">
+                <div class="category-title">
+                    <div class="category-icon resume-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    Resumes
+                </div>
+                <a href="#" class="view-all">View all <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="template-grid">
+                <!-- Template cards will be populated from database -->
+            </div>
+        </div>
+
+        <!-- ✅ Footer -->
+        <footer
+            style="text-align:center; padding:20px; color:#64748b; font-size:14px; border-top:1px solid #eaeaea; margin-top:50px;">
+            © 2025 DocuMorphAI. All rights reserved.
+        </footer>
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const supabase = window.supabase.createClient(
+                'https://rdinibasxtdlbfwyvlnv.supabase.co',
+                'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkaW5pYmFzeHRkbGJmd3l2bG52Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDcyMzY3MTgsImV4cCI6MjA2MjgxMjcxOH0.Inc4xyuVBpWmnNLxuMVzD15--VdjqNQLpM6Z5d6OGzs'
+            );
+
+            let allTemplates = [];
+            let currentFilter = 'All';
+
+            function mapFilterToCategory(filterText) {
+                switch (filterText) {
+                    case 'Business Reports': return 'business-proposal';
+                    case 'Academic Reports': return 'academic-report';
+                    case 'Formal Letters': return 'official-letter';
+                    case 'Research Papers': return 'research-paper';
+                    case 'Project Reports': return 'project-report';
+                    case 'Resume': return 'resume';
+                    case 'Resumes': return 'resume';
+                    case 'All': return 'All';
+                    default: return '';
+                }
+            }
+
+            async function loadTemplates() {
+                const { data, error } = await supabase.from('templates').select('*').order('created_at', { ascending: false });
+                if (error) {
+                    console.error(error);
+                    return;
+                }
+                allTemplates = data;
+                renderTemplates();
+            }
+
+            function renderTemplates() {
+                // Clear all template grids
+                document.querySelectorAll('.template-grid').forEach(grid => grid.innerHTML = '');
+
+                const searchTerm = document.querySelector('.search-bar input').value.toLowerCase();
+                const filterCategory = mapFilterToCategory(currentFilter);
+
+                // Hide all categories initially
+                document.querySelectorAll('.category').forEach(cat => cat.style.display = 'none');
+
+                // Filter templates
+                const filteredTemplates = allTemplates.filter(template => {
+                    const matchesFilter = filterCategory === 'All' || template.category === filterCategory;
+                    const matchesSearch = template.name.toLowerCase().includes(searchTerm) ||
+                        template.description.toLowerCase().includes(searchTerm);
+                    return matchesFilter && matchesSearch;
+                });
+
+                // Group templates by category
+                const grouped = {};
+                filteredTemplates.forEach(t => {
+                    if (!grouped[t.category]) grouped[t.category] = [];
+                    grouped[t.category].push(t);
+                });
+
+                // Show only categories with templates
+                Object.keys(grouped).forEach(category => {
+                    const catDiv = document.querySelector(`.category[data-category="${category}"]`);
+                    if (catDiv) {
+                        catDiv.style.display = '';
+                        const grid = catDiv.querySelector('.template-grid');
+                        grid.innerHTML = '';
+                        grouped[category].forEach(template => {
+                            grid.innerHTML += `
+                        <div class="template-card">
+                            <div class="template-image">
+                                <img src="${template.thumbnail_url ?? '/placeholder.jpg'}" alt="${template.name}">
+                                <div class="overlay">
+                                    <button class="preview-btn" data-id="${template.id}">Quick Preview</button>
+                                </div>
+                            </div>
+                            <div class="template-info">
+                                <div class="template-title">${template.name}</div>
+                                <div class="template-description">${template.description}</div>
+                                <div class="template-actions">
+                                    <a href="#" class="use-template" data-id="${template.id}">Use Template</a>
+                                    <div class="template-icons">
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                        });
+                    }
+                });
+            }
+
+            // ✅ Add click events for filter buttons
+            document.querySelectorAll('.filter-tag').forEach(tag => {
+                tag.addEventListener('click', function () {
+                    document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.textContent.trim();
+                    renderTemplates();
+                });
+            });
+
+            // ✅ Add search input listener
+            document.querySelector('.search-bar input').addEventListener('input', () => {
+                renderTemplates();
+            });
+
+            // ✅ Use template click → go to documorph-ai-upload
+            document.addEventListener('click', e => {
+                if (e.target.closest('.use-template')) {
+                    const id = e.target.closest('.use-template').dataset.id;
+                    localStorage.setItem('selectedTemplateId', id);
+                    window.location.href = 'documorph-ai-upload.html';
+                }
+            });
+
+            // ✅ Quick Preview click → go to selectedTemplate.html
+            document.addEventListener('click', e => {
+                if (e.target.closest('.preview-btn')) {
+                    const id = e.target.closest('.preview-btn').dataset.id;
+                    localStorage.setItem('selectedTemplateId', id);
+                    window.location.href = 'selectedTemplate.html';
+                }
+            });
+
+            await loadTemplates();
+        });
+    </script>
+
+
+</body>
+
+</html>

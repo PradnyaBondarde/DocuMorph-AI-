@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selected Template (Fixed Apply Upload)</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --primary: #2842c5;
+            --primary-light: #7D8BD4;
+            --secondary: #8A6FD4;
+            --light-gray: #F5F7FA;
+            --mid-gray: #E4E8F0;
+            --dark-gray: #6B7280;
+            --text: #2D3748;
+            --white: #FFFFFF;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+            --radius: 8px;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            background-color: var(--light-gray);
+        }
+
+        aside {
+            width: 250px;
+            background: var(--white);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            box-shadow: var(--shadow-md);
+            overflow-y: auto;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--primary);
+            color: var(--white);
+            padding: 10px 20px;
+        }
+
+        #templateName {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        #iframeContainer {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        button,
+        input[type="file"] {
+            padding: 10px;
+            border: none;
+            background: var(--primary);
+            color: var(--white);
+            cursor: pointer;
+            border-radius: var(--radius);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        button:hover,
+        input[type="file"]:hover {
+            background: var(--primary-light);
+        }
+
+        input[type="file"] {
+            background: #7e3af2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        #uploadInfo {
+            font-size: 12px;
+            color: var(--text);
+            margin-top: 10px;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+
+<body>
+    <main style="flex:1;display:flex;flex-direction:column;height:100vh;">
+        <header
+            style="display:flex;justify-content:space-between;align-items:center;background:var(--primary);color:var(--white);padding:10px 20px;">
+            <button onclick="window.location.href='template.html'"
+                style="padding:8px 16px;border-radius:var(--radius);border:none;background:var(--white);color:var(--primary);font-weight:bold;cursor:pointer;transition:var(--transition);">
+                &larr; Back to Templates
+            </button>
+            <div id="templateName" style="font-size:16px;font-weight:bold;">Loading...</div>
+            <button id="openInNewTab"
+                style="padding:8px 16px;border-radius:var(--radius);border:none;background:var(--white);color:var(--primary);font-weight:bold;cursor:pointer;transition:var(--transition);">
+                Open in New Tab
+            </button>
+        </header>
+        <div id="iframeContainer" style="flex:1;overflow:hidden;">
+            <iframe id="docFrame" src="" style="width:100%;height:100%;border:none;">Loading document...</iframe>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script>
+        const supabase = window.supabase.createClient(
+            'https://rdinibasxtdlbfwyvlnv.supabase.co',
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkaW5pYmFzeHRkbGJmd3l2bG52Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDcyMzY3MTgsImV4cCI6MjA2MjgxMjcxOH0.Inc4xyuVBpWmnNLxuMVzD15--VdjqNQLpM6Z5d6OGzs'
+        );
+
+        async function loadTemplate() {
+            const templateId = localStorage.getItem('selectedTemplateId');
+            if (!templateId) {
+                document.getElementById('docFrame').src = '';
+                document.getElementById('templateName').innerText = "No template selected!";
+                return;
+            }
+
+            // Fetch template info from preview_templates table using the selected UUID
+            const { data: previewTemplate, error } = await supabase
+                .from('preview_templates')
+                .select('name, file_path')
+                .eq('id', templateId)
+                .single();
+
+            if (error || !previewTemplate?.file_path) {
+                console.error("❌ Preview template not found or error:", error);
+                document.getElementById('templateName').innerText = "Template not found!";
+                document.getElementById('docFrame').src = '';
+                return;
+            }
+
+            const storagePath = previewTemplate.file_path;
+            document.getElementById('templateName').innerText = previewTemplate.name;
+
+            // Construct public URL to the file in the previewtemplate bucket
+            const publicUrl = `https://rdinibasxtdlbfwyvlnv.supabase.co/storage/v1/object/public/previewtemplate/${encodeURIComponent(storagePath)}`;
+
+            // Embed the document using Microsoft Office Web Viewer
+            const viewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(publicUrl)}`;
+            document.getElementById('docFrame').src = viewerUrl;
+        }
+
+        // Open document in a new tab
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTemplate();
+            document.getElementById('openInNewTab').addEventListener('click', () => {
+                const frame = document.getElementById('docFrame');
+                if (frame.src) window.open(frame.src, '_blank');
+            });
+        });
+    </script>
+</body>
+
+</html>

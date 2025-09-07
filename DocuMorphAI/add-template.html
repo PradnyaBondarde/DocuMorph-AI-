@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add New Template</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        :root {
+            --primary: #2842c5;
+            --primary-light: #7D8BD4;
+            --secondary: #8A6FD4;
+            --light-gray: #F5F7FA;
+            --mid-gray: #E4E8F0;
+            --dark-gray: #6B7280;
+            --text: #2D3748;
+            --white: #FFFFFF;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+            --radius: 8px;
+        }
+
+        body {
+            background: var(--light-gray);
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .upload-box {
+            background: var(--white);
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: var(--radius);
+            border: 1px solid var(--mid-gray);
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: var(--radius);
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .primary-button {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .primary-button:hover {
+            background-color: var(--primary-light);
+        }
+
+        .back-button {
+            background-color: var(--white);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            margin-top: 20px;
+            max-width: 200px;
+        }
+
+        .back-button:hover {
+            background-color: var(--light-gray);
+        }
+
+        .back-button i {
+            margin-right: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="upload-box">
+        <h2>Add New Template</h2>
+        <h4> Add Template Doc File</h4>
+        <input type="file" id="templateFile" accept=".docx" />
+        <input type="text" id="templateName" placeholder="Enter Template Name" />
+        <input type="text" id="templateDescription" placeholder="Enter Short Description" />
+        <select id="templateCategory">
+            <option value="">Select Category</option>
+            <option value="business-proposal">Business Report</option>
+            <option value="academic-report">Academic Report</option>
+            <option value="official-letter">Formal Letter</option>
+            <option value="research-paper">Research Paper</option>
+            <option value="project-report">Project Report</option>
+            <option value="resume">Resume</option>
+        </select>
+        <h4> Add Template thumbnail Image</h4>
+        <input type="file" id="templateThumbnail" accept="image/*" />
+        <button class="primary-button" onclick="uploadTemplate()">Upload Template</button>
+    </div>
+
+    <!-- Add Back to Dashboard Button -->
+    <button class="back-button" onclick="window.location.href='template.html'">
+        <i class="fas fa-arrow-left"></i>Back to Templates
+    </button>
+
+    <!-- ✅ Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const supabase = window.supabase.createClient(
+            'https://rdinibasxtdlbfwyvlnv.supabase.co',
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkaW5pYmFzeHRkbGJmd3l2bG52Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDcyMzY3MTgsImV4cCI6MjA2MjgxMjcxOH0.Inc4xyuVBpWmnNLxuMVzD15--VdjqNQLpM6Z5d6OGzs'
+        );
+
+        async function uploadTemplate() {
+            const file = document.getElementById('templateFile').files[0];
+            const name = document.getElementById('templateName').value.trim();
+            const description = document.getElementById('templateDescription').value.trim();
+            const category = document.getElementById('templateCategory').value;
+            const thumbnail = document.getElementById('templateThumbnail').files[0];
+
+            if (!file || !name || !description || !category || !thumbnail) {
+                alert("Please fill all fields and select both files.");
+                return;
+            }
+
+            try {
+                const filePath = `templates/docx/${Date.now()}_${file.name}`;
+                const thumbPath = `templates/thumbnails/${Date.now()}_${thumbnail.name}`;
+
+                const { error: error1 } = await supabase.storage.from('templates').upload(filePath, file);
+                const { error: error2 } = await supabase.storage.from('templates').upload(thumbPath, thumbnail);
+
+                if (error1 || error2) {
+                    alert('File upload failed.');
+                    return;
+                }
+
+                const { data: fileData } = supabase.storage.from('templates').getPublicUrl(filePath);
+                const { data: thumbData } = supabase.storage.from('templates').getPublicUrl(thumbPath);
+
+                const { error: dbError } = await supabase.from('templates').insert([
+                    {
+                        name: name,
+                        description: description,
+                        category: category,
+                        file_path: fileData.publicUrl,
+                        thumbnail_url: thumbData.publicUrl,
+                        shared: true,
+                        usage_count: 0
+                    }
+                ]);
+
+                if (dbError) {
+                    console.error(dbError);
+                    alert('Database insert failed.');
+                    return;
+                }
+
+                alert('Template uploaded successfully!');
+                window.location.href = 'template.html';
+            } catch (err) {
+                console.error(err);
+                alert('Unexpected error occurred.');
+            }
+        }
+    </script>
+
+</body>
+
+</html>
